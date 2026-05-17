@@ -36,5 +36,31 @@ class DestinationController extends Controller
         return view('detail', compact('destination'));
     }
 
-    
+    public function search(Request $request)
+    {
+        // Menangkap data yang dikirim dari JavaScript
+        $keyword = $request->keyword;
+        $category = $request->category;
+
+        // Mulai menyusun pencarian ke database
+        $query = Destination::query();
+
+        // 1. Filter berdasarkan kata kunci (mencari di nama wisata)
+        if ($keyword) {
+            $query->where('name', 'like', '%' . $keyword . '%');
+        }
+
+        // 2. Filter berdasarkan kategori (wisata atau kuliner)
+        // Jika kategorinya 'all' atau kosong, abaikan filter ini
+        if ($category && $category !== 'all') {
+            $query->where('category', $category);
+        }
+
+        // Ambil hasil pencariannya
+        $destinations = $query->get();
+
+        // Kembalikan datanya ke JavaScript dalam format JSON
+        return response()->json($destinations);
+    }
+
 }

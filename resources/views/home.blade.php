@@ -20,19 +20,18 @@
 </section>
 
 <section class="container" style="margin-top: -30px; position: relative; z-index: 10; margin-bottom: 2rem;">
-  <div class="card" style="padding: 1.5rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; background: white; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
-    
-    <div style="flex: 1; min-width: 250px;">
-        <input type="text" id="searchInput" placeholder="Ketik nama wisata atau kuliner..." style="width: 100%; padding: 1rem; border-radius: 8px; border: 1px solid #ddd; font-size: 1rem;">
-    </div>
-    
-    <div style="min-width: 150px;">
-        <select id="categoryFilter" style="width: 100%; padding: 1rem; border-radius: 8px; border: 1px solid #ddd; font-size: 1rem; background: white;">
-            <option value="all">Semua Kategori</option>
-            <option value="wisata">Wisata Saja</option>
-            <option value="kuliner">Kuliner Saja</option>
-        </select>
-    </div>
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 max-w-2xl mx-auto -mt-16 relative z-10 border border-gray-100 dark:border-gray-700">
+      
+      <input type="text" id="searchInput" placeholder="Ketik nama wisata atau kuliner" 
+            class="w-full p-3 rounded-md bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200 focus:ring-2 focus:ring-green-500 outline-none mb-4">
+      
+      <select id="categorySelect" 
+              class="w-full md:w-1/2 p-3 rounded-md bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200 focus:ring-2 focus:ring-green-500 outline-none">
+          <option value="all">Semua Kategori</option>
+          <option value="wisata">Wisata</option>
+          <option value="kuliner">Kuliner</option>
+      </select>
+  </div>
 
   </div>
 </section>
