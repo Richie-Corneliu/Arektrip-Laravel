@@ -19,21 +19,36 @@
   </div>
 </section>
 
-<section class="container" style="margin-top: -30px; position: relative; z-index: 10; margin-bottom: 2rem;">
-  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 max-w-2xl mx-auto -mt-16 relative z-10 border border-gray-100 dark:border-gray-700">
-      
-      <input type="text" id="searchInput" placeholder="Ketik nama wisata atau kuliner" 
-            class="w-full p-3 rounded-md bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200 focus:ring-2 focus:ring-green-500 outline-none mb-4">
-      
-      <select id="categorySelect" 
-              class="w-full md:w-1/2 p-3 rounded-md bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200 focus:ring-2 focus:ring-green-500 outline-none">
-          <option value="all">Semua Kategori</option>
-          <option value="wisata">Wisata</option>
-          <option value="kuliner">Kuliner</option>
-      </select>
-  </div>
-
-  </div>
+<section class="relative z-20 px-4 -mt-10 sm:-mt-16 mb-12">
+    <div class="container mx-auto max-w-4xl">
+        <div class="bg-white/95 dark:bg-gray-800/95 backdrop-blur-md rounded-2xl shadow-2xl p-3 flex flex-col md:flex-row gap-3 border border-gray-100 dark:border-gray-700 transition-colors duration-300">
+            
+            <div class="relative flex-1">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <svg class="h-5 w-5 text-gray-400 dark:text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+                <input type="text" id="searchInput" placeholder="Ketik destinasi wisata atau nama kuliner..." 
+                    class="w-full pl-11 pr-4 py-3.5 rounded-xl border-none bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white placeholder-gray-400 focus:ring-2 focus:ring-green-500 transition-all outline-none">
+            </div>
+            
+            <div class="hidden md:block w-px bg-gray-200 dark:bg-gray-700 my-2"></div>
+            
+            <div class="relative w-full md:w-72 flex-shrink-0">
+                <select id="categorySelect" 
+                    class="w-full px-4 py-3.5 rounded-xl border-none bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-green-500 transition-all outline-none cursor-pointer appearance-none font-medium">
+                    <option value="all">🌍 Semua Kategori</option>
+                    <option value="wisata">🏖️ Rekomendasi Wisata</option>
+                    <option value="kuliner">🍜 Jelajah Kuliner</option>
+                </select>
+                <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+                    <svg class="h-4 w-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+            </div>
+            
+        </div>
+    </div>
 </section>
 
 <section id="searchResultsSection" class="section container" style="display: none;">
@@ -84,72 +99,89 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    // 1. Ambil elemen dengan nama ID yang tepat
     const searchInput = document.getElementById('searchInput');
-    const categoryFilter = document.getElementById('categoryFilter');
+    const categorySelect = document.getElementById('categorySelect'); // <-- Diubah di sini
     
-    const defaultWisata = document.getElementById('wisata'); // Bagian wisata bawaan
-    const defaultKuliner = document.getElementById('kuliner'); // Bagian kuliner bawaan
+    const defaultWisata = document.getElementById('wisata'); 
+    const defaultKuliner = document.getElementById('kuliner'); 
     
     const searchResultsSection = document.getElementById('searchResultsSection');
     const searchResultsGrid = document.getElementById('searchResultsGrid');
 
-    // Fungsi utama untuk menarik data
     function fetchResults() {
-        const keyword = searchInput.value;
-        const category = categoryFilter.value;
+        // 1. Gunakan .trim() agar spasi kosong tidak dihitung sebagai ketikan
+        const keyword = searchInput ? searchInput.value.trim() : '';
+        const category = categorySelect ? categorySelect.value : 'all';
 
-        // Jika form kosong, kembalikan tampilan seperti semula
+        // Jika form benar-benar kosong, kembalikan tampilan seperti semula
         if (keyword === '' && category === 'all') {
-            defaultWisata.style.display = 'block';
-            defaultKuliner.style.display = 'block';
-            searchResultsSection.style.display = 'none';
+            if(defaultWisata) defaultWisata.style.display = 'block';
+            if(defaultKuliner) defaultKuliner.style.display = 'block';
+            if(searchResultsSection) searchResultsSection.style.display = 'none';
             return;
         }
 
-        // Memanggil API yang kita buat di Tahap 1 & 2
+        // Memanggil API
         fetch(`/api/search?keyword=${keyword}&category=${category}`)
             .then(response => response.json())
             .then(data => {
-                // Sembunyikan bagian bawaan, tampilkan bagian pencarian
-                defaultWisata.style.display = 'none';
-                defaultKuliner.style.display = 'none';
-                searchResultsSection.style.display = 'block';
-
-                // Bersihkan hasil pencarian sebelumnya
-                searchResultsGrid.innerHTML = ''; 
-
-                // Jika data tidak ditemukan
-                if(data.length === 0) {
-                    searchResultsGrid.innerHTML = '<p style="grid-column: 1/-1; text-align:center; color: #666; font-size: 1.1rem; padding: 2rem;">Yahh, destinasi yang kamu cari belum ada di ArekTrip.</p>';
+                
+                // 2. PENGAMAN RACE CONDITION
+                // Cek sekali lagi: Apakah saat data ini sampai, kotak pencarian sudah keburu dikosongkan oleh user?
+                // Jika iya, batalkan proses penampilan hasil pencariannya.
+                if (searchInput.value.trim() === '' && categorySelect.value === 'all') {
                     return;
                 }
 
-                // Cetak kartu untuk setiap data yang ditemukan
-                data.forEach(item => {
-                    const priceFormatted = new Intl.NumberFormat('id-ID').format(item.price);
-                    // Potong deskripsi agar tidak terlalu panjang
-                    const shortDesc = item.short_desc ? item.short_desc.substring(0, 80) + '...' : '';
+                // Sembunyikan bagian bawaan, tampilkan bagian pencarian
+                if(defaultWisata) defaultWisata.style.display = 'none';
+                if(defaultKuliner) defaultKuliner.style.display = 'none';
+                if(searchResultsSection) searchResultsSection.style.display = 'block';
 
-                    const card = `
-                    <div class="card">
-                        <img src="/Asset/${item.cover_image}" alt="${item.name}">
-                        <div class="content">
-                            <h3>${item.name}</h3>
-                            <p>${shortDesc}</p>
-                        </div>
-                        <div class="actions">
-                            <a href="/destination/${item.id}" class="btn primary">Lihat Selengkapnya</a>
-                        </div>
-                    </div>`;
-                    
-                    searchResultsGrid.innerHTML += card;
-                });
-            });
+                if(searchResultsGrid) {
+                    // Bersihkan hasil pencarian sebelumnya
+                    searchResultsGrid.innerHTML = ''; 
+
+                    // Jika data tidak ditemukan
+                    if(data.length === 0) {
+                        searchResultsGrid.innerHTML = '<p style="grid-column: 1/-1; text-align:center; color: #666; font-size: 1.1rem; padding: 2rem;">Yahh, destinasi yang kamu cari belum ada di ArekTrip.</p>';
+                        return;
+                    }
+
+                    // Cetak kartu untuk setiap data yang ditemukan
+                    data.forEach(item => {
+                        const priceFormatted = new Intl.NumberFormat('id-ID').format(item.price);
+                        const shortDesc = item.short_desc ? item.short_desc.substring(0, 80) + '...' : '';
+
+                        const card = `
+                        <div class="card">
+                            <img src="/Asset/${item.cover_image}" alt="${item.name}">
+                            <div class="content">
+                                <h3>${item.name}</h3>
+                                <p>${shortDesc}</p>
+                            </div>
+                            <div class="actions">
+                                <a href="/destination/${item.id}" class="btn primary">Lihat Selengkapnya</a>
+                            </div>
+                        </div>`;
+                        
+                        searchResultsGrid.innerHTML += card;
+                    });
+                }
+            })
+            .catch(error => console.error('Gagal mengambil data pencarian:', error));
     }
 
-    // Pasang "Telinga" agar fungsi dipanggil setiap kali kamu mengetik atau mengganti dropdown
-    searchInput.addEventListener('input', fetchResults);
-    categoryFilter.addEventListener('change', fetchResults);
+    // 3. Pasang pendeteksi ketikan
+    if (searchInput) {
+        searchInput.addEventListener('input', fetchResults);
+    }
+    
+    // <-- Diubah di sini
+    if (categorySelect) {
+        categorySelect.addEventListener('change', fetchResults);
+    }
 });
 </script>
 

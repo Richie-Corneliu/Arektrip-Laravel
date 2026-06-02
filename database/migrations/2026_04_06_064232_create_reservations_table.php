@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('destination_id')->constrained('destinations')->cascadeOnDelete();
             
-            $table->string('customer_name'); // Pastikan baris ini ada
+            $table->string('customer_name'); 
             $table->date('visit_date'); 
             $table->integer('quantity'); 
             $table->integer('total_price'); 

@@ -17,7 +17,7 @@ Route::middleware('auth:api')->group(function () {
     Route::get('/wisata', [DestinationController::class, 'index']); // <-- Tambahkan baris ini
 });
 
-// 1. Contoh Penerapan Fitur "Basic Auth" (Menggunakan Email & Password via Header Postman)
+// 1.Basic Auth
 Route::middleware('auth.basic')->get('/demo-basic-auth', function () {
     return response()->json([
         'status' => 'success',
@@ -26,7 +26,7 @@ Route::middleware('auth.basic')->get('/demo-basic-auth', function () {
     ]);
 });
 
-// 2. Contoh Penerapan Fitur "API Key" (Menggunakan Kunci Rahasia di Header)
+// 2. API Key
 Route::get('/demo-api-key', function (Request $request) {
     // Memeriksa apakah ada header bernama 'X-API-KEY' dengan nilai rahasia ini
     $apiKey = $request->header('X-API-KEY');

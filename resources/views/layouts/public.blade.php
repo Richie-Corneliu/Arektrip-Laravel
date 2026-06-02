@@ -4,8 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ArekTrip — Wisata & Kuliner Surabaya</title>
-  <link rel="stylesheet" href="{{ asset('styles.css') }}">
   <link rel="icon" type="image/png" href="{{ asset('Asset/Logo.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+  <link rel="stylesheet" href="{{ asset('styles.css') }}">
 </head>
 <body>
 
@@ -18,7 +24,6 @@
       <nav class="nav">
         <a href="{{ url('/') }}#wisata">Wisata</a>
         <a href="{{ url('/') }}#kuliner">Kuliner</a>
-        <a href="{{ url('/login') }}">Login</a>
 
         <style>
           .nav-wishlist {
@@ -39,12 +44,27 @@
               background-color: rgba(255, 255, 255, 0.2); 
               color: white; 
           }
+
+          /* Menyulap tombol form logout agar terlihat seperti tautan teks biasa */
+          .logout-btn {
+              background: none;
+              border: none;
+              padding: 0;
+              margin: 0;
+              font: inherit;
+              color: inherit;
+              cursor: pointer;
+              text-decoration: none;
+          }
         </style>
+
         @auth
-          <a href="{{ route('wishlist.index') }}" class="nav-wishlist">
-              ❤️ Wishlist Saya
-          </a>
+          <a href="{{ url('/dashboard') }}">Profil</a>
+          <a href="{{ route('wishlist.index') }}" class="nav-wishlist">❤️ Wishlist Saya</a>
+        @else
+          <a href="{{ route('login') }}">Login</a>
         @endauth
+        
       </nav>
       <button id="theme-toggle" class="icon-btn" aria-label="Ganti tema">
         <span class="icon-sun">☀️</span><span class="icon-moon">🌙</span>

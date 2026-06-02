@@ -44,7 +44,7 @@ return [
         ],
 
         'api' => [
-            'driver' => 'jwt', // <--- Ubah bagian ini menjadi jwt
+            'driver' => 'jwt', 
             'provider' => 'users',
         ],
     ],
