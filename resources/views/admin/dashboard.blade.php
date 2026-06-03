@@ -1,49 +1,87 @@
 @extends('layouts.public')
 
 @section('content')
-<section class="section">
-  <div class="container">
-    <h2>Selamat Datang, {{ Auth::user()->username }}</h2>
-    <p class="small" style="margin-bottom: 2rem;">Kelola data dan reservasi ArekTrip dari sini.</p>
-
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+<section class="min-h-screen py-12 bg-gray-50 dark:bg-gray-900 transition-colors duration-300 pt-28">
+    <div class="container mx-auto px-4">
         
-        <div class="card" style="text-align: center; padding: 1.5rem;">
-            <h2 style="font-size: 2.5rem; margin: 0;">{{ $totalWisata }}</h2>
-            <p style="color: #64748b; margin-top: 0.5rem; margin-bottom: 0;">Total Wisata</p>
+        <!-- Header Dashboard -->
+        <div class="mb-10">
+            <h2 class="text-3xl font-extrabold text-gray-900 dark:text-white">
+                Selamat Datang, {{ Auth::user()->name }}
+            </h2>
+            <p class="text-gray-500 dark:text-gray-400 mt-2">
+                Kelola data dan reservasi ArekTrip dari sini.
+            </p>
         </div>
 
-        <div class="card" style="text-align: center; padding: 1.5rem;">
-            <h2 style="font-size: 2.5rem; margin: 0;">{{ $totalReservasi }}</h2>
-            <p style="color: #64748b; margin-top: 0.5rem; margin-bottom: 0;">Total Reservasi</p>
+        <!-- Statistik Ringkas -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+            
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 text-center">
+                <h2 class="text-4xl font-black text-gray-900 dark:text-white">{{ $totalWisata }}</h2>
+                <p class="text-sm font-semibold text-gray-500 dark:text-gray-400 mt-2 uppercase tracking-wider">Total Wisata</p>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 text-center">
+                <h2 class="text-4xl font-black text-gray-900 dark:text-white">{{ $totalReservasi }}</h2>
+                <p class="text-sm font-semibold text-gray-500 dark:text-gray-400 mt-2 uppercase tracking-wider">Total Reservasi</p>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 text-center">
+                <h2 class="text-4xl font-black text-yellow-500">{{ $pending }}</h2>
+                <p class="text-sm font-semibold text-gray-500 dark:text-gray-400 mt-2 uppercase tracking-wider">Pending</p>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 text-center">
+                <h2 class="text-4xl font-black text-green-500">{{ $paid }}</h2>
+                <p class="text-sm font-semibold text-gray-500 dark:text-gray-400 mt-2 uppercase tracking-wider">Paid</p>
+            </div>
+
         </div>
 
-        <div class="card" style="text-align: center; padding: 1.5rem;">
-            <h2 style="font-size: 2.5rem; margin: 0; color: #eab308;">{{ $pending }}</h2>
-            <p style="color: #64748b; margin-top: 0.5rem; margin-bottom: 0;">Pending</p>
-        </div>
+        <!-- Menu Utama Admin -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            <!-- Link Kelola Wisata -->
+            <a href="{{ route('admin.destinations.index') }}" class="group block p-8 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 hover:border-green-500 dark:hover:border-green-500 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h4 class="text-xl font-bold text-gray-800 dark:text-white group-hover:text-green-600 dark:group-hover:text-green-400 transition-colors">
+                            Kelola Wisata
+                        </h4>
+                        <p class="text-gray-500 dark:text-gray-400 mt-2 text-sm">
+                            Tambah dan atur data wisata ArekTrip
+                        </p>
+                    </div>
+                    <div class="text-gray-300 dark:text-gray-600 group-hover:text-green-500 transition-colors">
+                        <svg width="32" height="32" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </a>
 
-        <div class="card" style="text-align: center; padding: 1.5rem;">
-            <h2 style="font-size: 2.5rem; margin: 0; color: #22c55e;">{{ $paid }}</h2>
-            <p style="color: #64748b; margin-top: 0.5rem; margin-bottom: 0;">Paid</p>
+            <!-- Link Reservasi -->
+            <a href="{{ route('admin.reservations.index') }}" class="group block p-8 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 hover:border-green-500 dark:hover:border-green-500 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h4 class="text-xl font-bold text-gray-800 dark:text-white group-hover:text-green-600 dark:group-hover:text-green-400 transition-colors">
+                            Reservasi
+                        </h4>
+                        <p class="text-gray-500 dark:text-gray-400 mt-2 text-sm">
+                            Verifikasi pembayaran dan tiket user
+                        </p>
+                    </div>
+                    <div class="text-gray-300 dark:text-gray-600 group-hover:text-green-500 transition-colors">
+                        <svg width="32" height="32" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                        </svg>
+                    </div>
+                </div>
+            </a>
+
         </div>
 
     </div>
-
-    <div class="admin-menu" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
-      
-      <a href="{{ route('admin.destinations.index') }}" class="admin-menu-card card" style="text-decoration: none; padding: 1.5rem; display: block;">
-        <h4 style="margin-top: 0; color: #1f2937;">Kelola Wisata</h4>
-        <p style="margin-bottom: 0; color: #64748b;">Tambah dan atur data wisata</p>
-      </a>
-
-      <a href="{{ route('admin.reservations.index') }}" class="admin-menu-card card" style="text-decoration: none; padding: 1.5rem; display: block;">
-          <h4 style="margin-top: 0; color: #1f2937;">Reservasi</h4>
-          <p style="margin-bottom: 0; color: #64748b;">Verifikasi pembayaran user</p>
-      </a>
-
-    </div>
-
-  </div>
 </section>
 @endsection

@@ -1,63 +1,87 @@
 @extends('layouts.public')
 
 @section('content')
-<section class="section">
-  <div class="container card" style="margin: 2rem auto; padding: 2rem;">
-    <div style="margin-bottom: 1.5rem;">
-        <a href="{{ route('admin.dashboard') }}" class="btn" style="background-color: #64748b; color: white; padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; font-size: 0.9rem;">
-            &larr; Kembali ke Dashboard Admin
-        </a>
+<section class="min-h-screen py-12 bg-gray-50 dark:bg-gray-900 transition-colors duration-300 pt-28">
+    <div class="container mx-auto px-4">
+        
+        <!-- Tombol Kembali & Header -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+            <div>
+                <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-sm font-bold rounded-xl shadow-sm transition-all transform hover:-translate-x-1 mb-4">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                    Kembali ke Dashboard Admin
+                </a>
+                <h2 class="text-3xl font-extrabold text-gray-900 dark:text-white">Verifikasi Reservasi User</h2>
+            </div>
+        </div>
+
+        <!-- Tabel Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-xl overflow-hidden border border-gray-100 dark:border-gray-700">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gray-50 dark:bg-gray-700/50 border-bottom border-gray-100 dark:border-gray-700">
+                            <th class="p-5 text-sm font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider">ID Pesanan</th>
+                            <th class="p-5 text-sm font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider">Pelanggan</th>
+                            <th class="p-5 text-sm font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider">Destinasi</th>
+                            <th class="p-5 text-sm font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider">Total Bayar</th>
+                            <th class="p-5 text-sm font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider">Status</th>
+                            <th class="p-5 text-sm font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                        @foreach($reservations as $res)
+                        <tr class="hover:bg-gray-50/50 dark:hover:bg-gray-700/30 transition-colors">
+                            <td class="p-5 text-gray-600 dark:text-gray-400 font-medium">#TRX-{{ $res->id }}</td>
+                            <td class="p-5">
+                                <span class="text-gray-900 dark:text-white font-bold">{{ $res->customer_name }}</span>
+                            </td>
+                            <td class="p-5 text-gray-700 dark:text-gray-300">{{ $res->destination->name }}</td>
+                            <td class="p-5">
+                                <span class="text-rose-600 dark:text-rose-400 font-black text-lg">
+                                    Rp {{ number_format($res->total_price, 0, ',', '.') }}
+                                </span>
+                            </td>
+                            <td class="p-5">
+                                @php
+                                    $statusClasses = [
+                                        'Lunas' => 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+                                        'Dibatalkan' => 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+                                        'Menunggu Pembayaran' => 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'
+                                    ];
+                                    $class = $statusClasses[$res->status] ?? 'bg-gray-100 text-gray-700';
+                                @endphp
+                                <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-tighter {{ $class }}">
+                                    {{ $res->status }}
+                                </span>
+                            </td>
+                            <td class="p-5 space-x-2">
+                                @if($res->status == 'Menunggu Pembayaran')
+                                <div class="flex gap-2">
+                                    <form action="{{ route('admin.reservations.verify', $res->id) }}" method="POST" class="inline">
+                                        @csrf @method('PATCH')
+                                        <button class="px-3 py-1.5 bg-green-500 hover:bg-green-600 text-white text-xs font-bold rounded-lg transition-all shadow-sm">
+                                            Konfirmasi Lunas
+                                        </button>
+                                    </form>
+                                    
+                                    <form action="{{ route('admin.reservations.cancel', $res->id) }}" method="POST" class="inline">
+                                        @csrf @method('PATCH')
+                                        <button class="px-3 py-1.5 bg-red-500 hover:bg-red-600 text-white text-xs font-bold rounded-lg transition-all shadow-sm">
+                                            Batalkan
+                                        </button>
+                                    </form>
+                                </div>
+                                @else
+                                <span class="text-gray-400 dark:text-gray-600 italic text-sm">Selesai</span>
+                                @endif
+                            </td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
-    <h2>Verifikasi Reservasi User</h2>
-    
-    <div style="overflow-x: auto; margin-top: 1.5rem;">
-        <table style="width: 100%; border-collapse: collapse;">
-            <thead>
-                <tr style="border-bottom: 2px solid #ddd; text-align: left;">
-                    <th style="padding: 1rem;">ID Pesanan</th>
-                    <th style="padding: 1rem;">Pelanggan</th>
-                    <th style="padding: 1rem;">Destinasi</th>
-                    <th style="padding: 1rem;">Total Bayar</th>
-                    <th style="padding: 1rem;">Status</th>
-                    <th style="padding: 1rem;">Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($reservations as $res)
-                <tr style="border-bottom: 1px solid #eee;">
-                    <td style="padding: 1rem;">#TRX-{{ $res->id }}</td>
-                    <td style="padding: 1rem;"><strong>{{ $res->customer_name }}</strong></td>
-                    <td style="padding: 1rem;">{{ $res->destination->name }}</td>
-                    <td style="padding: 1rem; color: #e11d48; font-weight: bold;">
-                        Rp {{ number_format($res->total_price, 0, ',', '.') }}
-                    </td>
-                    <td style="padding: 1rem;">
-                        <span style="padding: 0.3rem 0.6rem; border-radius: 20px; font-size: 0.8rem; 
-                            background-color: {{ $res->status == 'Lunas' ? '#dcfce7' : ($res->status == 'Dibatalkan' ? '#fee2e2' : '#fef9c3') }};
-                            color: {{ $res->status == 'Lunas' ? '#166534' : ($res->status == 'Dibatalkan' ? '#991b1b' : '#854d0e') }};">
-                            {{ $res->status }}
-                        </span>
-                    </td>
-                    <td style="padding: 1rem;">
-                        @if($res->status == 'Menunggu Pembayaran')
-                        <form action="{{ route('admin.reservations.verify', $res->id) }}" method="POST" style="display:inline;">
-                            @csrf @method('PATCH')
-                            <button class="btn" style="background-color: #22c55e; color: white; padding: 0.4rem 0.8rem; font-size: 0.8rem;">Konfirmasi Lunas</button>
-                        </form>
-                        
-                        <form action="{{ route('admin.reservations.cancel', $res->id) }}" method="POST" style="display:inline;">
-                            @csrf @method('PATCH')
-                            <button class="btn" style="background-color: #ef4444; color: white; padding: 0.4rem 0.8rem; font-size: 0.8rem;">Batalkan</button>
-                        </form>
-                        @else
-                        <span style="color: #999; font-style: italic;">Selesai</span>
-                        @endif
-                    </td>
-                </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
-  </div>
 </section>
 @endsection
