@@ -13,15 +13,17 @@ return new class extends Migration
     {
         Schema::create('reservations', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('destination_id')->constrained('destinations')->cascadeOnDelete();
             
-            $table->string('customer_name'); 
-            $table->date('visit_date'); 
-            $table->integer('quantity'); 
-            $table->integer('total_price'); 
-            $table->text('notes')->nullable(); 
-            $table->string('status')->default('Menunggu Pembayaran'); 
+            // Tambahkan baris ini sebagai penghubung ke tabel users
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
             
+            $table->foreignId('destination_id')->constrained()->onDelete('cascade');
+            $table->string('customer_name');
+            $table->date('visit_date');
+            $table->integer('quantity');
+            $table->integer('total_price');
+            $table->text('notes')->nullable();
+            $table->string('status')->default('Menunggu Pembayaran');
             $table->timestamps();
         });
     }

@@ -28,6 +28,7 @@ class ReservationController extends Controller
 
         // Catat ke tabel reservations
         $reservation = Reservation::create([
+            'user_id' => auth()->id(),
             'destination_id' => $destination->id,
             'customer_name' => $request->customer_name,
             'visit_date' => $request->visit_date,
@@ -47,5 +48,14 @@ class ReservationController extends Controller
         // Ambil data pesanan beserta relasi destinasinya
         $reservation = Reservation::with('destination')->findOrFail($id);
         return view('invoice', compact('reservation'));
+    }
+
+    public function history()
+    {
+        // Mengambil data reservasi yang hanya dimiliki oleh user yang sedang login
+        // Pastikan kamu sudah mengatur relasi 'reservations' di Model User
+        $reservations = auth()->user()->reservations()->latest()->get();
+
+        return view('history', compact('reservations'));
     }
 }

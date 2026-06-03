@@ -55,27 +55,27 @@
 
         <!-- Logika Autentikasi Pintar -->
         @auth
-          <!-- Tautan Profil: Muncul untuk User maupun Admin -->
-          <a href="{{ url('/dashboard') }}" class="text-white hover:text-green-200 transition-colors">Profil</a>
+            <!-- Menu khusus untuk User biasa -->
+            @if(!(Auth::user()->role === 'admin' || Auth::user()->is_admin))
+                <a href="{{ url('/dashboard') }}" class="text-white hover:text-green-200 transition-colors">Profil</a>
+                <!-- Tautan Riwayat yang kamu minta -->
+                <a href="{{ route('reservasi.riwayat') }}" class="text-white hover:text-green-200 transition-colors font-bold">Riwayat</a>
+                <a href="{{ route('wishlist.index') }}" class="nav-wishlist">❤️ Wishlist</a>
+            @endif
 
-          @if(Auth::user()->role === 'admin' || Auth::user()->is_admin)
-            <!-- Dashboard Admin: Hanya untuk Admin, di sebelah kanan Profil -->
-            <a href="{{ route('admin.dashboard') }}" class="text-white dark:text-green-400 !font-extrabold transition-colors duration-300">
-                Dashboard Admin
-            </a>
-          @else
-            <!-- Wishlist: Hanya untuk User biasa -->
-            <a href="{{ route('wishlist.index') }}" class="nav-wishlist">❤️ Wishlist Saya</a>
-          @endif
-          
-          <form method="POST" action="{{ route('logout') }}" style="display: inline;">
-              @csrf
-              <button type="submit" class="logout-btn text-red-500 hover:text-red-100 dark:text-red-400 dark:hover:text-red-300 !font-extrabold transition-colors duration-300">
-                  Logout
-              </button>
-          </form>
+            <!-- Menu khusus Admin -->
+            @if(Auth::user()->role === 'admin' || Auth::user()->is_admin)
+                <a href="{{ url('/dashboard') }}" class="text-white hover:text-green-200 transition-colors">Profil Saya</a>
+                <a href="{{ route('admin.dashboard') }}" class="text-white dark:text-green-400 !font-extrabold transition-colors duration-300">Dashboard Admin</a>
+            @endif
+
+            <!-- Tombol Logout (Berlaku Semua) -->
+            <form method="POST" action="{{ route('logout') }}" style="display: inline;">
+                @csrf
+                <button type="submit" class="logout-btn text-red-500 hover:text-red-100 dark:text-red-400 dark:hover:text-red-300 !font-extrabold transition-colors duration-300">Logout</button>
+            </form>
         @else
-          <a href="{{ route('login') }}">Login</a>
+            <a href="{{ route('login') }}">Login</a>
         @endauth
         
       </nav>

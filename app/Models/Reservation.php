@@ -11,6 +11,7 @@ class Reservation extends Model
 
     // Kolom yang diizinkan untuk diisi
     protected $fillable = [
+        'user_id',
         'destination_id',
         'customer_name',
         'visit_date',
