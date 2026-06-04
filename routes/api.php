@@ -5,19 +5,54 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DestinationController;
 use Illuminate\Http\Request;
 
-// Jalur publik (tidak butuh token)
+/*
+|--------------------------------------------------------------------------
+| API Routes
+|--------------------------------------------------------------------------
+*/
+
+// ==========================================
+// 1. JALUR PUBLIK (Tidak butuh Token JWT)
+// ==========================================
 Route::post('/login', [AuthController::class, 'login']);
 
-// Jalur privat (WAJIB bawa token JWT, kita siapkan untuk nanti)
-Route::middleware('auth:api')->group(function () {
-    Route::post('/logout', [AuthController::class, 'logout']);
-    // Nanti rute untuk mengambil, menambah, atau menghapus data wisata via API akan kita taruh di dalam sini
 
-    // Rute untuk mengambil daftar wisata yang dilindungi token
-    Route::get('/wisata', [DestinationController::class, 'index']); // <-- Tambahkan baris ini
+// ==========================================
+// 2. JALUR API KEY (Sesuai Laporan Bab 4)
+// ==========================================
+// Membungkus route destinations dengan pengecekan API Key manual
+// Agar ketika dites di Postman tanpa X-API-KEY, dia mengembalikan 401 Unauthorized
+Route::get('/destinations', function (Request $request) {
+    // Cek header X-API-KEY
+    $apiKey = $request->header('X-API-KEY');
+    
+    // Jika API Key kosong atau salah
+    if ($apiKey !== 'test') {
+        return response()->json([
+            'status' => 'error',
+            'message' => 'Unauthorized. X-API-KEY is missing or invalid.'
+        ], 401);
+    }
+
+    // Jika API Key benar, panggil controller
+    return app()->make(DestinationController::class)->index();
 });
 
-// 1.Basic Auth
+
+// ==========================================
+// 3. JALUR PRIVAT (WAJIB bawa Token JWT)
+// ==========================================
+Route::middleware('auth:api')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
+    
+    // Nanti rute untuk reservasi/booking dimasukkan ke sini
+    // Route::post('/reservations', [ReservationController::class, 'store']);
+});
+
+
+// ==========================================
+// 4. DEMO BASIC AUTH
+// ==========================================
 Route::middleware('auth.basic')->get('/demo-basic-auth', function () {
     return response()->json([
         'status' => 'success',
@@ -26,9 +61,11 @@ Route::middleware('auth.basic')->get('/demo-basic-auth', function () {
     ]);
 });
 
-// 2. API Key
+
+// ==========================================
+// 5. DEMO API KEY (Route Bawaan Sebelumnya)
+// ==========================================
 Route::get('/demo-api-key', function (Request $request) {
-    // Memeriksa apakah ada header bernama 'X-API-KEY' dengan nilai rahasia ini
     $apiKey = $request->header('X-API-KEY');
     
     if ($apiKey !== 'test') {
