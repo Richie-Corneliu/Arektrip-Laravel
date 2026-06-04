@@ -3,6 +3,9 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DestinationController;
+use App\Http\Controllers\Api\ReviewController;
+use App\Http\Controllers\Api\WishlistController;
+use App\Http\Controllers\Api\AdminController; // <-- PASTIKAN BARIS INI ADA!
 use Illuminate\Http\Request;
 
 /*
@@ -21,7 +24,6 @@ Route::post('/login', [AuthController::class, 'login']);
 // 2. JALUR API KEY (Sesuai Laporan Bab 4)
 // ==========================================
 // Membungkus route destinations dengan pengecekan API Key manual
-// Agar ketika dites di Postman tanpa X-API-KEY, dia mengembalikan 401 Unauthorized
 Route::get('/destinations', function (Request $request) {
     // Cek header X-API-KEY
     $apiKey = $request->header('X-API-KEY');
@@ -45,8 +47,9 @@ Route::get('/destinations', function (Request $request) {
 Route::middleware('auth:api')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     
-    // Nanti rute untuk reservasi/booking dimasukkan ke sini
-    // Route::post('/reservations', [ReservationController::class, 'store']);
+    // Rute baru agar Postman Figure 4.8 dan 4.9 tidak error 404!
+    Route::post('/reviews', [ReviewController::class, 'store']);
+    Route::post('/wishlists', [WishlistController::class, 'store']);
 });
 
 
@@ -61,6 +64,8 @@ Route::middleware('auth.basic')->get('/demo-basic-auth', function () {
     ]);
 });
 
+// Tambahkan baris rute laporan Admin ini!
+Route::middleware('auth.basic')->get('/admin/reports', [AdminController::class, 'getReports']);
 
 // ==========================================
 // 5. DEMO API KEY (Route Bawaan Sebelumnya)
